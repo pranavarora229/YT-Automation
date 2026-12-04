@@ -1,0 +1,16 @@
+{
+  "_note": "Quality gate thresholds (read by quality_gate.py). Calibrated 2026-12-04 on 15 renders + 3 test clips: the deleted T.50 fails on bitrate (3.65 Mbps), a 4x-upscaled clip fails on detail, blurred and black fill both fail, every approved render passes. Detail and fill limits are first guesses: tighten after more real rejects.",
+  "min_video_mbps": 4.5,
+  "min_detail_ratio": 0.04,
+  "warn_detail_ratio": 0.06,
+  "max_fill_frame_share": 0.25,
+  "fill_band_fraction": 0.18,
+  "fill_band_flat_laplacian": 2.0,
+  "fill_mid_min_laplacian": 8.0,
+  "fill_mid_min_luma": 25.0,
+  "fill_black_band_luma": 12.0,
+  "fill_black_band_std": 2.0,
+  "black_frame_luma": 12.0,
+  "sample_frames": 12,
+  "rejects_dir": "Work/rejected"
+}

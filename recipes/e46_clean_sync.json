@@ -1,0 +1,97 @@
+{
+ "title_note": "E46 clean headlight sync (copies colline DLXCAcxNTdr layout)",
+ "pattern": "clean",
+ "photo": "Work/photos/lightshow-f30/10458343.jpg",
+ "photo_credit": "Pexels 10458343",
+ "crop": [
+  467,
+  700,
+  2600,
+  4622
+ ],
+ "out": [
+  1080,
+  1920
+ ],
+ "center_x": 1770,
+ "rings_mode": "draw",
+ "beam_core": 0.8,
+ "beam_spill": [
+  330,
+  360,
+  800
+ ],
+ "lamps": {
+  "rings": [
+   [
+    1054,
+    3174,
+    56
+   ],
+   [
+    1212,
+    3176,
+    64
+   ],
+   [
+    2330,
+    3176,
+    64
+   ],
+   [
+    2486,
+    3174,
+    56
+   ]
+  ],
+  "blink": [
+   [
+    920,
+    3170,
+    30
+   ],
+   [
+    2616,
+    3168,
+    30
+   ]
+  ]
+ },
+ "colors": {
+  "ring": [
+   0.8,
+   0.9,
+   1.0
+  ],
+  "beam": [
+   0.95,
+   0.97,
+   1.0
+  ],
+  "blink": [
+   1.0,
+   0.4,
+   0.03
+  ]
+ },
+ "ambient_off": 0.55,
+ "title": [
+  "This E46 Has Better",
+  "Rhythm Than You"
+ ],
+ "music": 787574,
+ "music_start": 6.953,
+ "bpm": 117.3,
+ "drop": 4.0,
+ "cuts": [
+  7.947
+ ],
+ "outro": 13.2,
+ "length": 15.0,
+ "out_file": "Review/2026-12-03/BMW_E46_Headlight_Sync.mp4",
+ "title_color": [
+  150,
+  210,
+  255
+ ]
+}

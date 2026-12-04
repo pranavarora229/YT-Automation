@@ -1,0 +1,18 @@
+# Deny by default: only the files whitelisted below are tracked.
+# Never tracked: .env*, secrets/, Review/, Work/, tools/, footage, renders, music, OneDrive copies.
+*
+!.gitignore
+!README.md
+!*.py
+!sync.sh
+!quality_gate.json
+!.env.example
+!fastlanefeeds_pipeline_spec.md
+!recipes/
+!recipes/*.sh
+!recipes/*.json
+!recipes/*.py
+!recipes/README.md
+*OneDrive copy*
+.env
+__pycache__/
