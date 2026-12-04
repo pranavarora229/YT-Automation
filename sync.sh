@@ -3,9 +3,9 @@
 # The git repo lives here (off Google Drive); the pipeline runs from the Drive folder, next to .env, Review/, Work/.
 # Pull-only, fast-forward only. Never overwrites a Drive file that was edited there: skips it and logs.
 # Log: sync.log next to this script (not tracked).
-REPO="${0:A:h}"
+REPO="${YT_REPO_DIR:-${0:A:h}}"
 # The live folder path is kept in live_dir.txt next to this script (not tracked; it holds a personal path).
-LIVE="${YT_LIVE_DIR:-$(cat "${0:A:h}/live_dir.txt" 2>/dev/null)}"
+LIVE="${YT_LIVE_DIR:-$(cat "$REPO/live_dir.txt" 2>/dev/null)}"
 BRANCH=main
 cd "$REPO" || exit 1
 LOG="$REPO/sync.log"
