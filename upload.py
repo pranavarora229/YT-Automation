@@ -29,7 +29,9 @@ import requests
 import config
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
-          "https://www.googleapis.com/auth/youtube.readonly"]
+          "https://www.googleapis.com/auth/youtube.readonly",
+          # read-only channel analytics (views, retention, swipe-away); added 2026-12-06
+          "https://www.googleapis.com/auth/yt-analytics.readonly"]
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
@@ -104,6 +106,11 @@ def save_token(token):
 def access_token():
     client = load_client()
     saved = json.loads(TOKEN_FILE.read_text()) if TOKEN_FILE.exists() else {}
+    missing = [sc for sc in SCOPES if sc not in saved.get("scope", "").split()]
+    if saved.get("refresh_token") and missing:
+        print("Saved login is missing a newer permission (" + ", ".join(m.rsplit("/", 1)[-1] for m in missing)
+              + ") — starting a fresh login.")
+        return login(client)
     if saved.get("refresh_token"):
         r = requests.post(TOKEN_URL, data={
             "client_id": client["client_id"], "client_secret": client["client_secret"],
