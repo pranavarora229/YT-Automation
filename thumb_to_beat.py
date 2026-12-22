@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Thumb-to-the-beat Short (silent render). Timing measured from youtube.com/shorts/vzaL_oG1Jrg.
+"""Thumb-to-the-beat Short (silent unless --beat). Timing measured from youtube.com/shorts/vzaL_oG1Jrg.
 
-usage: thumb_to_beat.py OPENER_CLIP SHOTS_DIR OUT.mp4 [--width 1080]
+usage: thumb_to_beat.py OPENER_CLIP SHOTS_DIR OUT.mp4 [--width 1080] [--beat]
+With --beat it adds the original beat from thumb_beat.py and flips the thumb on that beat.
 Shots are used in filename order. 17 shots = 13.7s; the drop is at 3.77s.
 """
-import argparse, math, subprocess
+import argparse, math, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 FPS = 30
 DROP = 113                                  # frame of the first photo
 FLIPS = [17, 32, 45, 60, 74, 89, 102]       # frames where the thumb flips
+LEAD = 3                                    # flip starts this many frames before its time
 SHOT = 17.5                                 # frames per photo
 FONTS = ["/usr/share/fonts/opentype/inter/InterDisplay-Black.otf",
          "/System/Library/Fonts/Supplemental/Arial Black.ttf"]
@@ -18,7 +20,11 @@ FONTS = ["/usr/share/fonts/opentype/inter/InterDisplay-Black.otf",
 ap = argparse.ArgumentParser()
 ap.add_argument("opener"); ap.add_argument("shots"); ap.add_argument("out")
 ap.add_argument("--width", type=int, default=1080)
+ap.add_argument("--beat", action="store_true", help="add the original beat and flip the thumb on it")
 a = ap.parse_args()
+if a.beat:
+    FLIPS = [DROP - k * SHOT for k in range(6, 0, -1)]
+    LEAD = 4                                # land right on the hit
 W, H = a.width, a.width * 16 // 9
 S = W / 1080
 font_path = next(p for p in FONTS if Path(p).exists())
@@ -56,7 +62,7 @@ def thumb(frame):
     """Eased swing between lying (left) and upright, about 5 frames per flip."""
     pos = 0.0
     for i, f in enumerate(FLIPS):
-        p = min(1, max(0, (frame - f + 3) / 5)); p = p * p * (3 - 2 * p)
+        p = min(1, max(0, (frame - f + LEAD) / 5)); p = p * p * (3 - 2 * p)
         pos += p if i % 2 == 0 else -p
     ang = math.radians(-68 + 62 * pos)
     c, s = math.cos(ang), math.sin(ang)
@@ -95,8 +101,13 @@ def shot_frame(wide, p, sign, last):
 
 shots = sorted(p for p in Path(a.shots).iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
 total = round(DROP + SHOT * len(shots))
+audio = []
+if a.beat:
+    wav = str(Path(tempfile.mkdtemp()) / "beat.wav")
+    subprocess.run([sys.executable, str(Path(__file__).with_name("thumb_beat.py")), wav, "--shots", str(len(shots))], check=True)
+    audio = ["-i", wav, "-c:a", "aac", "-b:a", "256k"]
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                        "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+                        "-r", str(FPS), "-i", "-", *audio, "-c:v", "libx264", "-preset", "medium", "-crf", "16",
                         "-pix_fmt", "yuv420p", "-movflags", "+faststart", a.out], stdin=subprocess.PIPE)
 dec = subprocess.Popen(["ffmpeg", "-v", "error", "-stream_loop", "-1", "-i", a.opener, "-an", "-vf",
                         f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}",
